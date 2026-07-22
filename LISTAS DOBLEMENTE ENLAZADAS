@@ -1,1 +1,93 @@
+#include <iostream>
+#include <string>
+#include <thread>
+#include <chrono>
 
+using namespace std;
+
+// Definición de la estructura de un nodo
+struct SongNode {
+    string title;
+    string artist;
+    SongNode* next;
+    SongNode* prev;
+};
+
+class MusicPlayer {
+private:
+    SongNode* currentSong;
+
+public:
+    MusicPlayer() {
+        currentSong = nullptr;
+    }
+
+    // Agregar una canción a la lista de reproducción
+    void addSong(const string& title, const string& artist) {
+        SongNode* newNode = new SongNode;
+        newNode->title = title;
+        newNode->artist = artist;
+
+        if (currentSong == nullptr) {
+            currentSong = newNode;
+            currentSong->next = currentSong;
+            currentSong->prev = currentSong;
+        } else {
+            SongNode* last = currentSong->prev;
+            last->next = newNode;
+            newNode->prev = last;
+            newNode->next = currentSong;
+            currentSong->prev = newNode;
+        }
+    }
+
+    // Reproducir la canción actual
+    void play() {
+        if (currentSong == nullptr) {
+            cout << "No hay canciones en la lista de reproducción." << endl;
+        } else {
+            cout << "Reproduciendo: " << currentSong->title << " - " << currentSong->artist << endl;
+            this_thread::sleep_for(chrono::seconds(5));
+        }
+    }
+
+    // Ir a la siguiente canción
+    void next() {
+        if (currentSong == nullptr) {
+            cout << "No hay canciones en la lista de reproducción." << endl;
+        } else {
+            currentSong = currentSong->next;
+            play();
+        }
+    }
+
+    // Ir a la canción anterior
+    void previous() {
+        if (currentSong == nullptr) {
+            cout << "No hay canciones en la lista de reproducción." << endl;
+        } else {
+            currentSong = currentSong->prev;
+            play();
+        }
+    }
+};
+
+int main() {
+    MusicPlayer player;
+
+    // Agregar algunas canciones
+    player.addSong("Cancion 1", "Artista 1");
+    player.addSong("Cancion 2", "Artista 2");
+    player.addSong("Cancion 3", "Artista 3");
+
+    // Reproducir la lista de canciones
+    player.play();
+
+    // Ir a la siguiente canción
+    player.next();
+
+    // Ir a la canción anterior
+    player.previous();
+
+    return 0;
+}
